@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import YoutoriIntro from './YoutoriIntro';
 
-export default function IntroLoader() {
+export default function IntroLoader({ onComplete }: { onComplete?: () => void }) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [visible, setVisible] = useState(true);
   const [fading, setFading] = useState(false);
