@@ -41,5 +41,5 @@ export default function IntroController() {
     setShowIntro(false);
   };
 
-  return showIntro ? <IntroLoader onComplete={handleComplete} /> : null;
+  return showIntro ? <IntroLoader /> : null;
 }
