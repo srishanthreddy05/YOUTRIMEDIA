@@ -3,7 +3,17 @@
 import { useSearchParams, useRouter } from "next/navigation"
 import { motion } from "framer-motion"
 
+import { Suspense } from "react"
+
 export default function BookingSuccessPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-black text-white flex items-center justify-center">Loading...</div>}>
+      <BookingSuccessContent />
+    </Suspense>
+  )
+}
+
+function BookingSuccessContent() {
   const router = useRouter()
   const searchParams = useSearchParams()
 

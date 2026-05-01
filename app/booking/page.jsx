@@ -12,7 +12,17 @@ const packageLabels = {
   "30min": "30 minutes",
 }
 
+import { Suspense } from "react"
+
 export default function BookingPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-black text-white flex items-center justify-center">Loading...</div>}>
+      <BookingContent />
+    </Suspense>
+  )
+}
+
+function BookingContent() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const selectedPackage = searchParams.get("package") ?? ""

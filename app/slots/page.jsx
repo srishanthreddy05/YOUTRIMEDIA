@@ -22,7 +22,17 @@ const packagePrices = {
   custom: "Contact for quote",
 }
 
+import { Suspense } from "react"
+
 export default function SlotsPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-black text-white flex items-center justify-center">Loading slots...</div>}>
+      <SlotsContent />
+    </Suspense>
+  )
+}
+
+function SlotsContent() {
   const router = useRouter()
   const searchParams = useSearchParams()
 
