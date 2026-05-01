@@ -16,7 +16,7 @@ export default function Hero() {
             <span className="text-sm font-medium text-blue-300">Next-Gen Advertising</span>
           </div>
           <h1 className="text-white text-5xl sm:text-6xl lg:text-7xl font-bold tracking-tight leading-tight">
-            Your Brand.<br/> <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500">In The Sky.</span>
+            Your Brand.<br /> <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500">In The Sky.</span>
           </h1>
           <p className="mt-6 text-white/80 text-lg sm:text-xl max-w-lg leading-relaxed">
             Elevate your marketing with premium drone-mounted LED advertising. Capture attention at events, product launches, and promotions with unforgettable aerial displays that leave a lasting impact.

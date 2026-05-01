@@ -9,7 +9,7 @@ export default function IntroController() {
 
   useEffect(() => {
     try {
-      const played = window.localStorage.getItem(key);
+      const played = window.localStorage.getItem(key); 
       const params = new URLSearchParams(window.location.search);
       const force = params.get('intro') === '1' || params.get('intro') === 'true';
 
