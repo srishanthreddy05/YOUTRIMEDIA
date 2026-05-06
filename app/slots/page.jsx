@@ -88,7 +88,47 @@ function SlotsContent() {
         ...bookingData,
       })
 
-      // Email confirmation logic temporarily removed
+      // Determine amount based on package
+      const packagePricesMap = {
+        "5min": "₹15,000",
+        "15min": "₹25,000",
+        "30min": "₹59,000",
+        custom: "Contact for quote",
+      }
+      const amount = packagePricesMap[packageVal] || "Contact for quote"
+
+      // Send confirmation email (ONLY ONCE from backend)
+      console.log(`[BOOKING] Triggering confirmation email for bookingId: ${bookingId}`)
+      try {
+        const emailResponse = await fetch("/api/send-email", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            name,
+            email,
+            eventType,
+            date: formattedDate,
+            slot: selectedSlot.time,
+            package: packageVal,
+            bookingId,
+            amount,
+          }),
+        })
+
+        if (!emailResponse.ok) {
+          const errorText = await emailResponse.text()
+          console.error(`[BOOKING] Email API error for bookingId ${bookingId}:`, emailResponse.status, errorText)
+          // Continue anyway - booking is saved even if email fails
+        } else {
+          const emailResult = await emailResponse.json()
+          console.log(`[BOOKING] ✅ Email triggered successfully for bookingId: ${bookingId}`, emailResult)
+        }
+      } catch (emailError) {
+        console.error(`[BOOKING] ❌ Failed to trigger email for bookingId ${bookingId}:`, emailError.message)
+        // Continue anyway - booking is saved even if email fails
+      }
 
       // Redirect to success page
       const successParams = new URLSearchParams({
@@ -99,6 +139,7 @@ function SlotsContent() {
         slot: selectedSlot.time,
         package: packageVal,
         bookingId,
+        amount,
       })
 
       router.push(`/success?${successParams.toString()}`)

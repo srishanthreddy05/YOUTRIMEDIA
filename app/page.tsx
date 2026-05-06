@@ -1,4 +1,5 @@
 import Image from "next/image";
+import type { Metadata } from "next";
 import './globals.css'
 import Navbar from '../components/Navbar'
 import IntroController from '../components/IntroController'
@@ -10,7 +11,7 @@ import HowItWorks from '../components/HowItWorks'
 import BookingCTA from '../components/BookingCTA'
 import Footer from '../components/Footer'
 
-export const metadata = {
+export const metadata: Metadata = {
   title: 'Youtori Media — Aerial LED Advertising',
   description: 'Premium drone-mounted LED advertising for events and promotions',
 }

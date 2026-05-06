@@ -24,6 +24,7 @@ function BookingSuccessContent() {
   const slot = searchParams.get("slot") || ""
   const packageVal = searchParams.get("package") || ""
   const bookingId = searchParams.get("bookingId") || ""
+  const amountParam = searchParams.get("amount") || ""
 
   return (
     <main className="min-h-screen bg-black text-white px-6 py-12 sm:py-16">
@@ -96,6 +97,11 @@ function BookingSuccessContent() {
               <div>
                 <p className="text-xs text-white/60 uppercase tracking-wide">Package</p>
                 <p className="text-white font-medium mt-1">{packageVal}</p>
+              </div>
+
+              <div>
+                <p className="text-xs text-white/60 uppercase tracking-wide">Amount</p>
+                <p className="text-white font-medium mt-1">{amountParam || "Contact for quote"}</p>
               </div>
             </div>
 

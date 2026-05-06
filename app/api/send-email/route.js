@@ -1,29 +1,53 @@
 import { NextResponse } from "next/server"
+import nodemailer from "nodemailer"
+
+// In-memory set to track sent booking IDs (idempotency)
+// This prevents duplicate emails for the same booking
+const sentBookingIds = new Set()
+
+// Reusable SMTP transporter using environment variables (Brevo SMTP relay)
+const transporter = nodemailer.createTransport({
+  host: process.env.SMTP_HOST || "smtp-relay.brevo.com",
+  port: Number(process.env.SMTP_PORT) || 587,
+  secure: process.env.SMTP_SECURE === "true" || false,
+  auth: {
+    user: process.env.SMTP_USER,
+    pass: process.env.SMTP_PASS,
+  },
+})
 
 export async function POST(request) {
   try {
     const body = await request.json()
-    const { email, name, eventType, date, slot, package: packageVal, bookingId } = body
+    const { email, name, eventType, date, slot, package: packageVal, bookingId, amount } = body
 
     // Validate required fields
-    if (!email || !name) {
+    if (!email || !name || !bookingId) {
+      console.warn("[SEND-EMAIL] Missing required fields:", { email: !!email, name: !!name, bookingId: !!bookingId })
       return NextResponse.json(
-        { error: "Missing required fields" },
+        { error: "Missing required fields: email, name, and bookingId are required" },
         { status: 400 }
       )
     }
 
-    const apiKey = process.env.BREVO_API_KEY
-
-    if (!apiKey) {
-      console.error("BREVO_API_KEY is not configured in environment variables")
+    // IDEMPOTENCY CHECK: Prevent duplicate email sends for the same booking
+    if (sentBookingIds.has(bookingId)) {
+      console.warn(`[SEND-EMAIL] Duplicate email request prevented for bookingId: ${bookingId}`)
       return NextResponse.json(
-        { error: "Email service not configured. BREVO_API_KEY is missing." },
+        { success: true, message: "Email already sent for this booking", bookingId, isDuplicate: true },
+        { status: 200 }
+      )
+    }
+
+    if (!process.env.SMTP_USER || !process.env.SMTP_PASS) {
+      console.error("[SEND-EMAIL] SMTP credentials are missing")
+      return NextResponse.json(
+        { error: "Email service not configured. SMTP credentials missing." },
         { status: 500 }
       )
     }
 
-    console.log("Sending email via Brevo API with key:", apiKey.substring(0, 20) + "...")
+    console.log(`[SEND-EMAIL] Processing confirmation email for bookingId: ${bookingId}, recipient: ${email}`)
 
     // Create HTML email content
     const htmlContent = `
@@ -78,6 +102,10 @@ export async function POST(request) {
                   <span class="detail-label">Package</span>
                   <span class="detail-value">${packageVal}</span>
                 </div>
+                <div class="detail-row">
+                  <span class="detail-label">Amount</span>
+                  <span class="detail-value">${amount || "Contact for quote"}</span>
+                </div>
               </div>
               <div class="booking-id">
                 <p style="margin: 0; font-size: 12px; color: rgba(255,255,255,0.6);">Booking ID</p>
@@ -98,68 +126,51 @@ export async function POST(request) {
       </html>
     `
 
-    // Send email via Brevo API
-    const brevoResponse = await fetch("https://api.brevo.com/v3/smtp/email", {
-      method: "POST",
-      headers: {
-        "api-key": apiKey,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        to: [
-          {
-            email: email,
-            name: name,
-          },
-        ],
-        sender: {
-          email: "smartambulance.in@gmail.com",
-          name: "Youtori Media",
-        },
-        subject: "Your Drone Booking is Confirmed 🚀",
-        htmlContent: htmlContent,
-      }),
-    })
+    // Create a plain-text fallback
+    const textContent = `Hello ${name},\n\nYour drone booking is confirmed.\n\nBooking Details:\n- Booking ID: ${bookingId}\n- Service: ${packageVal}\n- Event Type: ${eventType}\n- Date: ${date}\n- Time Slot: ${slot}\n- Amount: ${amount || "Contact for quote"}\n\nThanks,\n${process.env.SENDER_NAME || "Youtori Media"}`
 
-    if (!brevoResponse.ok) {
-      const contentType = brevoResponse.headers.get("content-type")
-      let errorData = {}
-      let errorMessage = "Unknown error"
-      
-      try {
-        if (contentType && contentType.includes("application/json")) {
-          errorData = await brevoResponse.json()
-          errorMessage = errorData.message || errorData.error || errorData.detail || JSON.stringify(errorData)
-        } else {
-          const text = await brevoResponse.text()
-          errorMessage = text || `HTTP ${brevoResponse.status}`
-          errorData = { rawResponse: text }
-        }
-      } catch (parseError) {
-        errorMessage = `Could not parse error response (${brevoResponse.status})`
-        errorData = { parseError: parseError.message }
-      }
-      
-      console.error("Brevo API error - Status:", brevoResponse.status, "Error:", errorMessage, "Data:", errorData)
-      throw new Error(`Brevo email service failed: ${errorMessage} (Status: ${brevoResponse.status})`)
+    // Prepare mail options
+    const mailOptions = {
+      from: `${process.env.SENDER_NAME || "Youtori Media"} <${process.env.SENDER_EMAIL || "noreply@youtori.media"}>`,
+      to: email,
+      subject: "Your Drone Booking is Confirmed 🚀",
+      text: textContent,
+      html: htmlContent,
     }
 
-    const result = await brevoResponse.json()
+    // Send via SMTP
+    let info
+    try {
+      info = await transporter.sendMail(mailOptions)
+    } catch (sendErr) {
+      console.error(`[SEND-EMAIL] SMTP send error for bookingId: ${bookingId}`, { error: sendErr.message, recipient: email })
+      throw sendErr
+    }
 
-    console.log("Email sent successfully via Brevo:", result)
+    // Mark this booking as sent (idempotency)
+    sentBookingIds.add(bookingId)
+
+    console.log(`[SEND-EMAIL] ✅ Email sent via SMTP for bookingId: ${bookingId}`, {
+      recipient: email,
+      messageId: info.messageId || "pending",
+      timestamp: new Date().toISOString(),
+    })
 
     return NextResponse.json(
-      { success: true, message: "Confirmation email sent successfully" },
+      { success: true, message: "Confirmation email sent successfully", bookingId, messageId: info.messageId || null },
       { status: 200 }
     )
   } catch (error) {
-    console.error("Error in send-email API route:", error.message, error.stack)
+    console.error(`[SEND-EMAIL] ❌ Error processing email for bookingId: ${body.bookingId}`, {
+      error: error.message,
+      recipient: body.email
+    })
 
     return NextResponse.json(
       {
         error: "Failed to send confirmation email",
         message: error.message || "Unknown error occurred",
-        details: error.message,
+        bookingId: body.bookingId
       },
       { status: 500 }
     )
