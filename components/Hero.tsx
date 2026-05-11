@@ -163,7 +163,7 @@ export default function Hero() {
 
         <div className="flex flex-1 flex-col justify-end gap-8 px-6 pb-12 md:px-12 lg:grid lg:grid-cols-[minmax(0,1.08fr)_minmax(360px,0.92fr)] lg:items-end lg:px-16 lg:pb-16">
           <div>
-            <AnimatedHeading text={"Shaping tomorrow\nwith vision and action."} />
+            <AnimatedHeading text="own this sky" />
 
             <FadeIn delay={800} duration={1000}>
               <p className="mb-5 max-w-xl text-base text-gray-300 md:text-lg">
