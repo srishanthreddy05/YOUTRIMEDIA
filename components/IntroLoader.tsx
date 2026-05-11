@@ -1,14 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, cubicBezier } from "framer-motion";
 
 const INTRO_MS = 2600;
 
 function YoutoriLogo() {
   const pathTransition = {
     duration: 0.72,
-    ease: [0.16, 1, 0.3, 1],
+    ease: cubicBezier(0.16, 1, 0.3, 1),
   };
 
   return (
@@ -16,7 +16,7 @@ function YoutoriLogo() {
       className="relative z-10 flex flex-col items-center"
       initial={{ opacity: 0, scale: 0.92, y: 12, filter: "blur(14px)" }}
       animate={{ opacity: 1, scale: 1, y: 0, filter: "blur(0px)" }}
-      transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+      transition={{ duration: 0.6, ease: cubicBezier(0.16, 1, 0.3, 1) }}
     >
       <div className="absolute inset-0 -z-10 rounded-full bg-white/5 blur-3xl" />
       <div className="absolute inset-0 -z-10 rounded-full bg-[radial-gradient(circle,rgba(255,255,255,0.18),transparent_56%)] blur-2xl" />
@@ -90,7 +90,7 @@ function YoutoriLogo() {
           strokeDasharray="1 10"
           initial={{ opacity: 0, pathLength: 0 }}
           animate={{ opacity: 1, pathLength: 1 }}
-          transition={{ duration: 0.95, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 0.95, delay: 0.08, ease: cubicBezier(0.16, 1, 0.3, 1) }}
         />
       </motion.svg>
     </motion.div>
