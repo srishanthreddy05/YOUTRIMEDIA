@@ -1,9 +1,5 @@
-import Image from "next/image";
 import type { Metadata } from "next";
 import './globals.css'
-import Navbar from '../components/Navbar'
-import IntroController from '../components/IntroController'
-import StarBackground from '../components/StarBackground'
 import Hero from '../components/Hero'
 import Pricing from '../components/Pricing'
 import Portfolio from '../components/Portfolio'
@@ -18,22 +14,17 @@ export const metadata: Metadata = {
 
 export default function Home() {
   return (
-    <main className="text-white min-h-screen relative">
-      <StarBackground count={120} />
-      <div className="relative z-10">
-        <Navbar />
-        <IntroController />
-        <Hero />
+    <main className="relative min-h-screen overflow-x-hidden bg-black text-white">
+      <Hero />
 
-        <div>
-          <Pricing />
-          <Portfolio />
-          <HowItWorks />
-          <BookingCTA />
-        </div>
-
-        <Footer />
+      <div className="relative z-10 bg-black">
+        <Pricing />
+        <Portfolio />
+        <HowItWorks />
+        <BookingCTA />
       </div>
+
+      <Footer />
     </main>
   )
 }

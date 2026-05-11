@@ -1,15 +1,15 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #040404;
+  --foreground: #ededed;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: "Inter", sans-serif;
+  --font-mono: "Inter", sans-serif;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -22,7 +22,222 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: "Inter", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html,
+body {
+  min-height: 100%;
+  overflow-x: hidden;
+}
+
+.text-gold {
+  color: #c8a96e;
+}
+
+.text-gold\/60 {
+  color: rgba(200, 169, 110, 0.6);
+}
+
+.hover\:text-gold:hover {
+  color: #c8a96e;
+}
+
+.liquid-glass {
+  background: rgba(0, 0, 0, 0.4);
+  background-blend-mode: luminosity;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  border: none;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.1);
+  position: relative;
+  overflow: hidden;
+}
+
+.liquid-glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.4px;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.3) 0%,
+    rgba(255, 255, 255, 0.1) 20%,
+    rgba(255, 255, 255, 0) 40%,
+    rgba(255, 255, 255, 0) 60%,
+    rgba(255, 255, 255, 0.1) 80%,
+    rgba(255, 255, 255, 0.3) 100%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+.liquid-glass-gold {
+  background: rgba(200, 169, 110, 0.08);
+  border: 1px solid rgba(200, 169, 110, 0.36);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 0 28px rgba(200, 169, 110, 0.12);
+  backdrop-filter: blur(18px) saturate(130%);
+  -webkit-backdrop-filter: blur(18px) saturate(130%);
+}
+
+.hero-drone-rise {
+  animation: hero-drone-rise 1.8s cubic-bezier(0.16, 1, 0.3, 1) 0.7s forwards;
+  filter: drop-shadow(0 24px 34px rgba(0, 0, 0, 0.45));
+}
+
+.hero-drone-hover {
+  transform-origin: center;
+  animation: hero-drone-hover 5.8s ease-in-out 2.2s infinite;
+}
+
+.hero-propeller {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hero-propeller-spin 0.13s linear infinite;
+}
+
+.hero-propeller-alt {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hero-propeller-spin 0.13s linear infinite reverse;
+}
+
+@keyframes hero-drone-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 96px, 0) scale(0.94);
+  }
+  to {
+    opacity: 0.92;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes hero-drone-hover {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-1deg);
+  }
+  50% {
+    transform: translate3d(0, -14px, 0) rotate(1deg);
+  }
+}
+
+@keyframes hero-propeller-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.premium-drone-bg {
+  pointer-events: none;
+  isolation: isolate;
+  background:
+    radial-gradient(circle at top, rgba(78, 133, 191, 0.15), transparent 40%),
+    linear-gradient(180deg, #050505 0%, #080808 40%, #040404 100%);
+  transform: translateZ(0);
+  will-change: opacity, filter;
+}
+
+.premium-drone-bg__base,
+.premium-drone-bg__breath,
+.premium-drone-bg__webgl,
+.premium-drone-bg__vignette,
+.premium-drone-bg__grain {
+  position: absolute;
+  inset: 0;
+}
+
+.premium-drone-bg__base {
+  background:
+    radial-gradient(circle at 50% 5%, rgba(137, 170, 204, calc(0.04 + var(--drone-bg-intensity) * 0.08)), transparent 32%),
+    radial-gradient(ellipse at 50% 78%, rgba(78, 133, 191, calc(0.04 + var(--drone-bg-breath) * 0.035)), transparent 62%);
+}
+
+.premium-drone-bg__breath {
+  opacity: calc(0.18 + var(--drone-bg-breath) * 0.28);
+  background:
+    radial-gradient(circle at 50% 44%, rgba(78, 133, 191, 0.08), transparent 38%),
+    linear-gradient(180deg, transparent 0%, rgba(137, 170, 204, 0.03) 46%, transparent 100%);
+  filter: blur(calc(28px - var(--drone-bg-sharpness) * 10px));
+  transform: translate3d(0, 0, 0);
+  will-change: opacity, filter;
+}
+
+.premium-drone-bg__orb {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(72px);
+  mix-blend-mode: screen;
+  opacity: 0.55;
+  transform: translate3d(0, 0, 0);
+  will-change: transform, opacity;
+}
+
+.premium-drone-bg__webgl {
+  opacity: calc(0.68 + var(--drone-bg-intensity) * 0.28);
+  mask-image: radial-gradient(ellipse at center, black 18%, rgba(0, 0, 0, 0.68) 50%, transparent 84%);
+  -webkit-mask-image: radial-gradient(ellipse at center, black 18%, rgba(0, 0, 0, 0.68) 50%, transparent 84%);
+  filter: blur(calc(0.7px - var(--drone-bg-sharpness) * 0.7px));
+  transform: translate3d(0, 0, 0);
+  will-change: opacity, filter;
+}
+
+.premium-drone-bg__vignette {
+  z-index: 3;
+  background:
+    radial-gradient(ellipse at center, transparent 42%, rgba(0, 0, 0, 0.54) 100%),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.58), transparent 24%, transparent 76%, rgba(0, 0, 0, 0.58));
+}
+
+.premium-drone-bg__grain {
+  z-index: 4;
+  opacity: 0.03;
+  mix-blend-mode: overlay;
+  background-size: 180px 180px;
+  animation: premium-grain-drift 26s steps(8) infinite;
+  transform: translate3d(0, 0, 0);
+  will-change: transform;
+}
+
+@keyframes premium-grain-drift {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  25% {
+    transform: translate3d(-2%, 1%, 0);
+  }
+  50% {
+    transform: translate3d(1%, -2%, 0);
+  }
+  75% {
+    transform: translate3d(2%, 2%, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@media (max-width: 767px) {
+  .premium-drone-bg__orb {
+    filter: blur(58px);
+    opacity: 0.42;
+  }
+
+  .premium-drone-bg__webgl {
+    opacity: calc(0.54 + var(--drone-bg-intensity) * 0.24);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .premium-drone-bg__grain {
+    animation: none;
+  }
 }
 
 /* React Day Picker Dark Theme Customization */
@@ -85,4 +300,3 @@ body {
 .rdp-day_outside {
   color: rgba(255, 255, 255, 0.3);
 }
-
